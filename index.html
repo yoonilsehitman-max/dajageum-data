@@ -36,6 +36,10 @@ body{
 .hdr .count{margin-left:auto;font-size:12.5px;color:var(--sub);font-weight:600;text-align:right;line-height:1.3}
 .hdr .count b{color:var(--ink);font-weight:800}
 .tagline{margin:7px 0 0;font-size:12.5px;color:var(--mute);font-weight:500}
+.hdr-share{margin-left:8px;flex:none;display:flex;align-items:center;gap:5px;height:34px;padding:0 11px;
+  border-radius:11px;border:1px solid #dbe4fb;background:#fff;color:var(--blue);font-family:inherit;
+  font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(22,34,70,.06);transition:.15s}
+.hdr-share:active{transform:translateY(1px);background:var(--blue-soft)}
 
 /* ===== 개인정보 배너 ===== */
 .privacy{margin:12px 16px 0;background:linear-gradient(100deg,#0f1b3d,#1d2b55);color:#dfe6fb;border-radius:14px;
@@ -153,6 +157,16 @@ select.ctrl{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg x
 .sh-actions .save.on{background:#fff1f1;color:var(--red)}
 .sh-actions .go{background:linear-gradient(135deg,#2f6bff,#1f55e0);color:#fff;box-shadow:0 8px 20px rgba(47,107,255,.3)}
 .sh-actions button:active{transform:translateY(1px)}
+.sh-sharebtn{display:flex;align-items:center;justify-content:center;gap:7px;width:calc(100% - 40px);margin:9px 20px 0;
+  height:47px;border:1px solid #d7e2ff;background:var(--blue-soft);color:var(--blue);border-radius:14px;
+  font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer;transition:.15s}
+.sh-sharebtn:active{transform:translateY(1px);background:#e2ebff}
+/* 공유 결과 토스트 */
+.dj-toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
+  background:rgba(17,26,51,.94);color:#fff;font-size:13px;font-weight:700;line-height:1.4;padding:11px 18px;
+  border-radius:99px;max-width:86%;text-align:center;z-index:120;opacity:0;pointer-events:none;
+  transition:opacity .22s ease,transform .22s ease;box-shadow:0 8px 24px rgba(17,26,51,.28)}
+.dj-toast.show{opacity:1;transform:translate(-50%,0)}
 .sh-note{margin:16px 20px 0;font-size:11.5px;color:var(--mute);text-align:center;line-height:1.5}
 
 /* 하단 고지 */
@@ -249,6 +263,10 @@ body.has-toss-banner .app{padding-bottom:calc(102px + 28px)}
     <div class="hdr-row">
       <div class="logo"><div class="mk">多</div><b>다<span>자금</span></b></div>
       <div class="count">전국 정책자금<br><b id="totN">—</b>건 추적 중</div>
+      <button class="hdr-share" onclick="shareApp()" aria-label="다자금 공유하기">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
+        공유
+      </button>
     </div>
     <p class="tagline">예비·초기창업 · R&amp;D · 엔젤투자 · 소상공인 · 예술인까지 한 번에</p>
   </header>
@@ -637,6 +655,10 @@ function openD(id){ try{tossMaybeInterstitial();}catch(e){}
       <button class="save ${sv?'on':''}" id="svBtn" onclick="toggleSave(${id})">${sv?'♥':'♡'}</button>
       <button class="go" onclick="window.open('${(p.url||'https://www.bizinfo.go.kr').replace(/'/g,'')}','_blank')">공고 보러가기 →</button>
     </div>
+    <button class="sh-sharebtn" onclick="sharePolicy(${id})">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
+      이 공고 공유하기
+    </button>
     <p class="sh-note">실제 신청 자격·서류·마감은 주관기관 공고 원문을 반드시 확인하세요</p>`;
   document.getElementById('modal').classList.add('open');
 }
@@ -832,6 +854,37 @@ async function loadRemote(){
   return false;
 }
 
+
+// ===== 공유하기 =====
+function djToast(msg){
+  let t = document.getElementById('djToast');
+  if(!t){ t = document.createElement('div'); t.id='djToast'; t.className='dj-toast'; document.body.appendChild(t); }
+  t.textContent = msg;
+  requestAnimationFrame(()=>t.classList.add('show'));
+  clearTimeout(djToast._tm);
+  djToast._tm = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+function djShare(message, title){
+  const done = r => {
+    if(r==='copied') djToast('공유 링크를 복사했어요. 붙여넣기로 보내보세요.');
+    else if(r==='failed') djToast('공유 시트를 열 수 없어요. 잠시 후 다시 시도해 주세요.');
+  };
+  try{
+    if(window.DJShare && window.DJShare.share){ window.DJShare.share(message, title).then(done).catch(()=>done('failed')); return; }
+  }catch(e){ console.log('toss share', e); }
+  done('failed');
+}
+function shareApp(){
+  djShare('다자금 — 전국 정책자금 통합검색\n예비·초기창업·R&D·엔젤투자·소상공인·예술인 지원사업을 한 번에 확인하세요.', '다자금');
+}
+function sharePolicy(id){
+  const p = DATA.find(x=>x.id===id); if(!p) return;
+  const lines = ['[다자금] '+p.title];
+  if(p.org) lines.push('주관기관: '+p.org);
+  if(p.amount) lines.push('지원규모: '+p.amount);
+  lines.push('내 조건에 맞는 정책자금을 다자금에서 확인하세요.');
+  djShare(lines.join('\n'), p.title);
+}
 
 // ===== 토스 앱인토스 광고 연동 =====
 const TOSS_ADS = {

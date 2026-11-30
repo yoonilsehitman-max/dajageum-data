@@ -11,6 +11,7 @@ import {
   TossAds,
   loadFullScreenAd,
   showFullScreenAd,
+  Share,
 } from '@apps-in-toss/web-framework';
 
 const BANNER_AD_GROUP_ID = 'ait.v2.live.07a27776dfd74719';
@@ -163,6 +164,77 @@ export function showInterstitial(): void {
   }
 }
 
+// ===== 공유하기 =====
+// 토스 앱 안에서는 Share.createLink(intoss://dajageum) → Share.sendMessage(네이티브 공유 시트),
+// 일반 브라우저(로컬 확인용)에서는 navigator.share → 클립보드 복사 순으로 대체한다.
+const SHARE_DEEP_LINK = 'intoss://dajageum';
+const SHARE_FALLBACK_URL = 'https://tossminiapp.com/s/JDk27sv5';
+
+export type ShareResult = 'shared' | 'copied' | 'failed';
+
+function inTossWebView(): boolean {
+  return typeof window !== 'undefined' && (window as unknown as { ReactNativeWebView?: unknown }).ReactNativeWebView != null;
+}
+
+async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    /* 아래 execCommand 로 재시도 */
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+async function tossShare(message: string): Promise<boolean> {
+  if (!inTossWebView()) return false;
+  try {
+    const link = await Share.createLink({ path: SHARE_DEEP_LINK });
+    if (!link) return false;
+    await Share.sendMessage({ message: `${message}\n${link}` });
+    return true;
+  } catch (error) {
+    console.warn('[dajageum] 토스 공유 실패', error);
+    return false;
+  }
+}
+
+async function webShare(message: string, title?: string): Promise<boolean> {
+  if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return false;
+  try {
+    await navigator.share({ title, text: message, url: SHARE_FALLBACK_URL });
+    return true;
+  } catch (error) {
+    // 사용자가 공유 시트를 닫은 경우는 실패로 보지 않는다.
+    return (error as Error | undefined)?.name === 'AbortError';
+  }
+}
+
+/** 메시지를 공유한다. 토스 공유 시트 → 웹 공유 → 클립보드 복사 순으로 시도한다. */
+export async function shareMessage(message: string, title?: string): Promise<ShareResult> {
+  if (await tossShare(message)) return 'shared';
+  if (await webShare(message, title)) return 'shared';
+  if (await copyToClipboard(`${message}\n${SHARE_FALLBACK_URL}`)) return 'copied';
+  return 'failed';
+}
+
 export function destroyBanner(): void {
   try {
     bannerDestroy?.();
@@ -183,10 +255,14 @@ declare global {
       preloadInterstitial: typeof preloadInterstitial;
       destroyBanner: typeof destroyBanner;
     };
+    DJShare?: {
+      share: typeof shareMessage;
+    };
   }
 }
 
 window.DJAds = { initBanner, showInterstitial, preloadInterstitial, destroyBanner };
+window.DJShare = { share: shareMessage };
 
 // 앱 초기화가 끝난 뒤 배너를 준비하고, 첫 전면 광고를 미리 불러둔다.
 window.addEventListener('load', () => {

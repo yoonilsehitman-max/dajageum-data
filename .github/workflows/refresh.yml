@@ -27,12 +27,18 @@ jobs:
           DJ_API_URL: ${{ secrets.DJ_API_URL }}   # (선택) 다른 엔드포인트 쓸 때만
         run: python collector.py
 
+      - name: 은행 대출 수집·갱신
+        env:
+          DJ_API_KEY: ${{ secrets.DJ_API_KEY }}        # 같은 인증키 사용
+          DJ_BANK_API_URL: ${{ secrets.DJ_BANK_API_URL }}  # (선택)
+        run: python bank_collector.py || echo "은행 수집 건너뜀(활용신청 전이면 정상)"
+
       - name: 변경되면 커밋
         run: |
           git config user.name "dajageum-bot"
           git config user.email "bot@dajageum.app"
-          if [ -n "$(git status --porcelain dajageum.json)" ]; then
-            git add dajageum.json
+          if [ -n "$(git status --porcelain dajageum.json banks.json)" ]; then
+            git add dajageum.json banks.json 2>/dev/null || git add dajageum.json
             git commit -m "자동 갱신 $(date -u +%Y-%m-%dT%H:%MZ)"
             git push
             echo "갱신 커밋 완료"

@@ -32,7 +32,7 @@
 ## 앱이랑 연결하기
 앱(index.html) 상단의 `const DATA_URL = '';` 에 아래 주소를 넣으면 끝:
 ```
-https://raw.githubusercontent.com/<내아이디>/dajageum-data/main/dajageum.json
+https://raw.githubusercontent.com/yoonilsehitman-max/dajageum-data/main/dajageum.json
 ```
 → 앱이 열릴 때마다 최신 `dajageum.json`을 받아 보여줍니다. (주소가 비어있으면 내장 샘플로 동작)
 

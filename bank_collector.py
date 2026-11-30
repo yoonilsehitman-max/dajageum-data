@@ -166,8 +166,8 @@ def normalize(rows):
         out.append({
             "bank": lead + more,
             "product": p["product"],
-            "rate": pick_amount(p["desc"]) if re.search(r"억|만\s*원", p["desc"]) else "취급기관 문의",
-            "limit": "취급기관 문의",
+            "rate": "취급기관 문의",
+            "limit": pick_amount(p["desc"]) if re.search(r"(최대|최고|한도)[^가-힣]{0,6}[\d]", p["desc"]) else "취급기관 문의",
             "target": "소상공인·서민·개인사업자",
             "feature": f"취급기관 {len(orgs)}곳" if orgs else "정책서민금융",
             "color": p["color"],

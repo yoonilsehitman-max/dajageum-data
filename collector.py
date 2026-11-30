@@ -140,7 +140,7 @@ def parse_period(s):
     if len(dates) >= 2:
         return dates[0], dates[1]
     if len(dates) == 1:
-        return dates[0], dates[0]
+        return dates[0], None  # 단일 날짜는 시작일로 보고, 마감일은 상시/미정 처리
     return None, None
 
 
@@ -209,7 +209,7 @@ def normalize(raw):
             "ageMin": amin, "ageMax": amax,
             "gender": guess_gender(blob),
             "target": (target or "제한 없음")[:120],
-            "amount": (content or "공고문 참조")[:60],
+            "amount": (re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", content or "")).strip() or "공고문 참조")[:600],
             "start": start, "end": end,
             "impact": 3,
             "posted": _norm_date(posted),

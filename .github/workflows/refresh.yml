@@ -1,0 +1,41 @@
+name: 다자금 자동 갱신
+
+# 하루 4번(6시간마다) 자동 실행 + 수동 실행 버튼
+on:
+  schedule:
+    - cron: "0 */6 * * *"   # UTC 기준 6시간마다 (한국시간 09·15·21·03시)
+  workflow_dispatch: {}      # Actions 탭에서 손으로도 돌릴 수 있음
+
+permissions:
+  contents: write            # 갱신된 dajageum.json 커밋 권한
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 코드 가져오기
+        uses: actions/checkout@v4
+
+      - name: 파이썬 준비
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 정책자금 수집·갱신
+        env:
+          DJ_API_KEY: ${{ secrets.DJ_API_KEY }}   # 발급받은 인증키(아래 설명서 참고)
+          DJ_API_URL: ${{ secrets.DJ_API_URL }}   # (선택) 다른 엔드포인트 쓸 때만
+        run: python collector.py
+
+      - name: 변경되면 커밋
+        run: |
+          git config user.name "dajageum-bot"
+          git config user.email "bot@dajageum.app"
+          if [ -n "$(git status --porcelain dajageum.json)" ]; then
+            git add dajageum.json
+            git commit -m "자동 갱신 $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+            echo "갱신 커밋 완료"
+          else
+            echo "변경 없음 — 커밋 생략"
+          fi

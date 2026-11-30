@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<title>다자금 — 전국 정책자금 통합검색</title>
+<style>
+:root{
+  --navy:#111a33; --ink:#1a2238; --sub:#5b647a; --mute:#8a93a6;
+  --line:#e7eaf1; --line2:#eef1f7; --bg:#f3f5fa; --card:#ffffff;
+  --blue:#2f6bff; --blue-d:#1f55e0; --blue-soft:#eef3ff;
+  --green:#12b36a; --amber:#f59e0b; --red:#ef4444;
+  --shadow:0 2px 10px rgba(22,34,70,.06), 0 1px 3px rgba(22,34,70,.05);
+  --shadow-lg:0 10px 34px rgba(22,34,70,.14);
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink);
+  -webkit-font-smoothing:antialiased; letter-spacing:-.01em;
+  overscroll-behavior-y:none;
+}
+.app{max-width:520px;margin:0 auto;min-height:100%;background:var(--bg);position:relative;padding-bottom:28px}
+
+/* ===== 헤더 ===== */
+.hdr{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 18px 10px}
+.hdr-row{display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:9px}
+.logo .mk{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#2f6bff,#13c2c2);
+  display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px;box-shadow:0 4px 12px rgba(47,107,255,.35)}
+.logo b{font-size:20px;font-weight:900;letter-spacing:-.03em}
+.logo b span{color:var(--blue)}
+.hdr .count{margin-left:auto;font-size:12.5px;color:var(--sub);font-weight:600;text-align:right;line-height:1.3}
+.hdr .count b{color:var(--ink);font-weight:800}
+.tagline{margin:7px 0 0;font-size:12.5px;color:var(--mute);font-weight:500}
+
+/* ===== 개인정보 배너 ===== */
+.privacy{margin:12px 16px 0;background:linear-gradient(100deg,#0f1b3d,#1d2b55);color:#dfe6fb;border-radius:14px;
+  padding:12px 14px;display:flex;gap:10px;align-items:flex-start;box-shadow:var(--shadow)}
+.privacy .ic{font-size:16px;line-height:1.2}
+.privacy p{margin:0;font-size:12.5px;line-height:1.55;font-weight:500}
+.privacy p b{color:#fff;font-weight:800}
+.privacy .x{margin-left:auto;color:#9fb0e0;background:none;border:none;font-size:18px;cursor:pointer;padding:0 2px;flex:none}
+
+/* ===== 검색 카드 ===== */
+.search{margin:14px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);overflow:hidden}
+.searchbox{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line2)}
+.searchbox svg{flex:none;color:var(--mute)}
+.searchbox input{flex:1;border:none;outline:none;font-size:15px;font-family:inherit;color:var(--ink);background:none;font-weight:500}
+.searchbox input::placeholder{color:#aab2c3}
+
+.filters{padding:14px}
+.frow{display:flex;gap:10px;margin-bottom:11px}
+.field{flex:1;min-width:0}
+.field.small{flex:0 0 auto}
+.flabel{display:flex;align-items:center;justify-content:space-between;margin:0 2px 6px;font-size:12px;color:var(--sub);font-weight:700}
+.ignore{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute);font-weight:600;cursor:pointer;user-select:none}
+.ignore input{display:none}
+.ignore .dot{width:30px;height:17px;border-radius:999px;background:#d6dbe7;position:relative;transition:.18s;flex:none}
+.ignore .dot::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.ignore input:checked + .dot{background:var(--blue)}
+.ignore input:checked + .dot::after{transform:translateX(13px)}
+.ctrl{width:100%;height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fbfcfe;
+  font-size:14.5px;font-family:inherit;color:var(--ink);font-weight:600;padding:0 12px;outline:none;transition:.15s}
+.ctrl:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px var(--blue-soft)}
+select.ctrl{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%238a93a6' stroke-width='2'><path d='M6 8l4 4 4-4'/></svg>");
+  background-repeat:no-repeat;background-position:right 10px center;padding-right:34px}
+.ctrl.off{opacity:.45;pointer-events:none;filter:grayscale(.3)}
+
+/* 카테고리 칩 */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-size:13px;
+  font-weight:700;color:var(--sub);cursor:pointer;transition:.14s;white-space:nowrap}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip.all.on{background:var(--blue);border-color:var(--blue)}
+
+.searchbtn{width:100%;height:50px;margin-top:14px;border:none;border-radius:13px;
+  background:linear-gradient(135deg,#2f6bff,#1f55e0);color:#fff;font-size:15.5px;font-weight:800;font-family:inherit;
+  cursor:pointer;box-shadow:0 8px 20px rgba(47,107,255,.3);transition:.15s;display:flex;align-items:center;justify-content:center;gap:7px}
+.searchbtn:active{transform:translateY(1px);box-shadow:0 4px 12px rgba(47,107,255,.3)}
+
+/* ===== 정렬 + 결과수 ===== */
+.bar{display:flex;align-items:center;margin:18px 18px 10px;gap:10px}
+.bar .n{font-size:13.5px;color:var(--sub);font-weight:600}
+.bar .n b{color:var(--blue);font-weight:800}
+.sort{margin-left:auto;display:flex;background:#e9edf5;border-radius:11px;padding:3px;gap:2px}
+.sort button{border:none;background:none;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--sub);
+  padding:7px 11px;border-radius:9px;cursor:pointer;transition:.14s}
+.sort button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(22,34,70,.1)}
+
+/* ===== 결과 카드 ===== */
+.list{padding:0 16px;display:flex;flex-direction:column;gap:11px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 15px 13px;
+  box-shadow:var(--shadow);cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.item:active{transform:scale(.993);box-shadow:var(--shadow-lg)}
+.item .top{display:flex;align-items:center;gap:6px;margin-bottom:9px;flex-wrap:wrap}
+.cat{font-size:11px;font-weight:800;padding:4px 9px;border-radius:7px;letter-spacing:-.02em}
+.dday{margin-left:auto;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:7px;background:#eef1f7;color:var(--sub)}
+.dday.soon{background:#fff1f1;background:#fff1f1;color:var(--red)}
+.dday.mid{background:#fff7e8;color:#c77f05}
+.badge-new{font-size:10px;font-weight:900;color:#fff;background:var(--red);padding:3px 7px;border-radius:6px;letter-spacing:.02em}
+.item h3{margin:0 0 10px;font-size:16px;font-weight:800;line-height:1.38;letter-spacing:-.02em;color:var(--ink)}
+.rows{display:flex;flex-direction:column;gap:6px;margin-bottom:11px}
+.r{display:flex;gap:8px;font-size:13px;line-height:1.4}
+.r .k{flex:0 0 58px;color:var(--mute);font-weight:600}
+.r .v{color:var(--ink);font-weight:600;flex:1;min-width:0}
+.r .v.amt{color:var(--blue);font-weight:800}
+.foot{display:flex;align-items:center;gap:6px;padding-top:11px;border-top:1px solid var(--line2)}
+.tag{font-size:11.5px;font-weight:700;color:var(--sub);background:#f1f4fa;border-radius:7px;padding:4px 9px}
+.org{margin-left:auto;font-size:11.5px;color:var(--mute);font-weight:600;display:flex;align-items:center;gap:4px;text-align:right}
+
+/* 빈 결과 */
+.empty{text-align:center;padding:60px 30px;color:var(--mute)}
+.empty .e{font-size:42px;margin-bottom:12px}
+.empty p{font-size:14px;font-weight:600;line-height:1.6;margin:0}
+
+/* ===== 페이지네이션 ===== */
+.pager{display:flex;align-items:center;justify-content:center;gap:5px;margin:22px 16px 6px;flex-wrap:wrap}
+.pager button{min-width:38px;height:38px;border:1px solid var(--line);background:#fff;border-radius:10px;
+  font-family:inherit;font-size:14px;font-weight:700;color:var(--sub);cursor:pointer;transition:.14s;padding:0 6px}
+.pager button:active{transform:scale(.95)}
+.pager button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager .dots{color:var(--mute);min-width:20px;text-align:center;font-weight:800}
+
+/* ===== 상세 모달 ===== */
+.modal{position:fixed;inset:0;z-index:90;background:rgba(14,20,40,.5);backdrop-filter:blur(3px);
+  display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;max-height:92vh;overflow-y:auto;
+  animation:slideup .28s cubic-bezier(.2,.8,.2,1);padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet .grab{width:40px;height:4px;background:#d8dde8;border-radius:99px;margin:10px auto 2px}
+.sheet .sh-top{padding:12px 20px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sheet h2{margin:12px 20px 16px;font-size:20px;font-weight:900;line-height:1.35;letter-spacing:-.025em}
+.sh-grid{margin:0 20px 18px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sh-grid .g{display:flex;padding:13px 15px;font-size:14px;border-bottom:1px solid var(--line2)}
+.sh-grid .g:last-child{border-bottom:none}
+.sh-grid .gk{flex:0 0 82px;color:var(--mute);font-weight:700}
+.sh-grid .gv{color:var(--ink);font-weight:700;flex:1}
+.sh-grid .gv.amt{color:var(--blue);font-weight:800}
+.sh-desc{margin:0 20px 18px;font-size:13.5px;color:var(--sub);line-height:1.7;font-weight:500;
+  background:#f7f9fc;border-radius:13px;padding:14px 15px}
+.sh-actions{display:flex;gap:9px;margin:0 20px}
+.sh-actions button{flex:1;height:52px;border-radius:14px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;border:none;transition:.15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.sh-actions .save{flex:0 0 56px;background:#f1f4fa;color:var(--sub)}
+.sh-actions .save.on{background:#fff1f1;color:var(--red)}
+.sh-actions .go{background:linear-gradient(135deg,#2f6bff,#1f55e0);color:#fff;box-shadow:0 8px 20px rgba(47,107,255,.3)}
+.sh-actions button:active{transform:translateY(1px)}
+.sh-note{margin:16px 20px 0;font-size:11.5px;color:var(--mute);text-align:center;line-height:1.5}
+
+/* 하단 고지 */
+.foot-note{text-align:center;color:#a7afc0;font-size:11px;margin:26px 20px 0;line-height:1.6}
+.foot-note b{color:#8a93a6;font-weight:700}
+
+/* ===== 탭바 ===== */
+.tabbar{position:sticky;top:0;z-index:35;display:flex;background:#fff;border-bottom:1px solid var(--line);
+  padding:0 16px;gap:4px}
+.tabbar button{flex:1;border:none;background:none;font-family:inherit;font-size:14.5px;font-weight:800;color:var(--mute);
+  padding:14px 0 12px;cursor:pointer;position:relative;transition:.15s}
+.tabbar button.on{color:var(--ink)}
+.tabbar button.on::after{content:"";position:absolute;left:14%;right:14%;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--blue)}
+
+/* ===== 은행 대출 ===== */
+.disc{margin:14px 16px 0;background:#fff8ec;border:1px solid #f4e3c0;border-radius:13px;padding:12px 14px;
+  display:flex;gap:9px;align-items:flex-start}
+.disc .ic{font-size:15px}
+.disc p{margin:0;font-size:12px;color:#8a6d2f;line-height:1.55;font-weight:500}
+.disc p b{color:#6b5316;font-weight:800}
+.bank{margin:11px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:15px;cursor:pointer;transition:.15s}
+.bank:active{transform:scale(.993)}
+.bank .bt{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.bank .bi{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:17px;font-weight:900;color:#fff;flex:none}
+.bank .bn{font-size:13px;color:var(--sub);font-weight:700}
+.bank .bname{font-size:15.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em;margin-top:1px}
+.bank .rate{margin-left:auto;text-align:right}
+.bank .rate .rl{font-size:10.5px;color:var(--mute);font-weight:700}
+.bank .rate .rv{font-size:17px;font-weight:900;color:var(--blue);letter-spacing:-.02em}
+.bank .brow{display:flex;gap:16px;padding-top:12px;border-top:1px solid var(--line2)}
+.bank .bc{flex:1}
+.bank .bc .k{font-size:11px;color:var(--mute);font-weight:700;margin-bottom:3px}
+.bank .bc .v{font-size:13.5px;color:var(--ink);font-weight:700}
+
+/* ===== 온보딩(회원가입) ===== */
+.onb{position:fixed;inset:0;z-index:120;background:linear-gradient(170deg,#0f1b3d,#1d2b55 60%,#24306a);
+  display:none;flex-direction:column;overflow-y:auto;color:#fff;padding:calc(30px + env(safe-area-inset-top)) 24px 30px}
+.onb.open{display:flex;animation:fade .25s}
+.onb .ob-mk{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#2f6bff,#13c2c2);
+  display:grid;place-items:center;color:#fff;font-weight:900;font-size:27px;box-shadow:0 8px 22px rgba(47,107,255,.5);margin-bottom:16px}
+.onb h1{margin:0 0 6px;font-size:25px;font-weight:900;letter-spacing:-.03em}
+.onb .lead{margin:0 0 4px;font-size:14px;color:#aeb9df;line-height:1.55;font-weight:500}
+.onb .priv{margin:10px 0 22px;font-size:12px;color:#8fa0d0;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:10px 12px;line-height:1.5}
+.onb .priv b{color:#cfe0ff;font-weight:800}
+.ob-sec{margin-bottom:20px}
+.ob-sec > label{display:block;font-size:13px;font-weight:800;color:#dfe6fb;margin:0 2px 9px}
+.ob-sec .hint{color:#8fa0d0;font-weight:500;font-size:11.5px;margin-left:4px}
+.ob-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ob-chip{border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#cdd6f0;
+  border-radius:12px;padding:11px 15px;font-size:14px;font-weight:700;cursor:pointer;transition:.14s}
+.ob-chip:active{transform:scale(.96)}
+.ob-chip.on{background:#2f6bff;border-color:#2f6bff;color:#fff;box-shadow:0 6px 16px rgba(47,107,255,.45)}
+.ob-ctrl{width:100%;height:50px;border:1.5px solid rgba(255,255,255,.18);border-radius:13px;background:rgba(255,255,255,.07);
+  color:#fff;font-size:15px;font-weight:600;font-family:inherit;padding:0 14px;outline:none}
+.ob-ctrl::placeholder{color:#8fa0d0}
+.ob-ctrl option{color:#1a2238}
+select.ob-ctrl{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%238fa0d0' stroke-width='2'><path d='M6 8l4 4 4-4'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+.ob-alert{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:14px;padding:14px 15px;margin-bottom:24px}
+.ob-alert .t{flex:1}
+.ob-alert .t b{display:block;font-size:14px;font-weight:800;color:#fff;margin-bottom:2px}
+.ob-alert .t span{font-size:12px;color:#8fa0d0;line-height:1.4}
+.ob-alert .sw{width:48px;height:28px;border-radius:999px;background:rgba(255,255,255,.2);position:relative;transition:.18s;flex:none;cursor:pointer}
+.ob-alert .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.18s}
+.ob-alert .sw.on{background:#12b36a}
+.ob-alert .sw.on::after{transform:translateX(20px)}
+.ob-start{width:100%;height:56px;border:none;border-radius:15px;background:linear-gradient(135deg,#2f6bff,#1f55e0);
+  color:#fff;font-size:16.5px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 10px 26px rgba(47,107,255,.45);transition:.15s;margin-top:4px}
+.ob-start:active{transform:translateY(1px)}
+.ob-skip{display:block;width:100%;background:none;border:none;color:#8fa0d0;font-family:inherit;font-size:13px;font-weight:600;margin-top:14px;cursor:pointer;padding:6px}
+.ob-start:disabled{opacity:.5;box-shadow:none;cursor:default}
+
+/* 내 조건 요약 바 */
+.mybar{margin:12px 16px 0;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+  border-radius:13px;padding:11px 14px;box-shadow:var(--shadow)}
+.mybar .mi{font-size:18px}
+.mybar .mt{flex:1;font-size:12.5px;color:var(--sub);font-weight:600;line-height:1.4}
+.mybar .mt b{color:var(--ink);font-weight:800}
+.mybar .edit{background:#eef3ff;color:var(--blue);border:none;border-radius:9px;font-family:inherit;font-weight:800;font-size:12px;padding:7px 11px;cursor:pointer}
+/* ===== 토스 앱인토스 하단 배너 광고 슬롯 ===== */
+.toss-banner-slot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;height:102px;
+  padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--line);
+  z-index:60;display:none;align-items:center;justify-content:center}
+.toss-banner-slot.show{display:flex}
+body.has-toss-banner .app{padding-bottom:calc(102px + 28px)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hdr">
+    <div class="hdr-row">
+      <div class="logo"><div class="mk">多</div><b>다<span>자금</span></b></div>
+      <div class="count">전국 정책자금<br><b id="totN">—</b>건 추적 중</div>
+    </div>
+    <p class="tagline">예비·초기창업 · R&amp;D · 엔젤투자 · 소상공인 · 예술인까지 한 번에</p>
+  </header>
+
+  <!-- 토스 앱인토스: 금융상품(은행 대출) 탭 제외, 정책자금 전용 -->
+
+  <div id="policyView">
+  <div class="privacy" id="privacy">
+    <span class="ic">🔒</span>
+    <p><b>다자금은 회원님의 정보를 저장하지 않습니다.</b> 모든 검색조건과 관심목록은 회원님 휴대폰 안에만 보관됩니다.</p>
+    <button class="x" onclick="document.getElementById('privacy').remove()">×</button>
+  </div>
+
+  <section class="search">
+    <div class="searchbox">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input id="kw" type="text" placeholder="제목·기관·키워드 검색 (예: 청년, 제조, R&D)">
+    </div>
+    <div class="filters">
+      <div class="frow">
+        <div class="field">
+          <div class="flabel"><span>지역</span>
+            <label class="ignore"><input type="checkbox" id="igRegion"><span class="dot"></span>무시</label>
+          </div>
+          <select class="ctrl" id="region">
+            <option value="전국">전국</option><option>서울</option><option>인천</option><option>경기</option>
+            <option>부산</option><option>대구</option><option>광주</option><option>대전</option><option>울산</option>
+            <option>강원</option><option>충북</option><option>충남</option><option>전북</option><option>전남</option>
+            <option>경북</option><option>경남</option><option>제주</option>
+          </select>
+        </div>
+        <div class="field small" style="flex:0 0 118px">
+          <div class="flabel"><span>나이</span>
+            <label class="ignore"><input type="checkbox" id="igAge" checked><span class="dot"></span>무시</label>
+          </div>
+          <input class="ctrl off" id="age" type="number" inputmode="numeric" placeholder="만 나이" min="15" max="99">
+        </div>
+      </div>
+
+      <div class="frow">
+        <div class="field">
+          <div class="flabel"><span>성별</span>
+            <label class="ignore"><input type="checkbox" id="igGender" checked><span class="dot"></span>무시</label>
+          </div>
+          <select class="ctrl off" id="gender">
+            <option value="all">전체</option><option value="male">남성</option><option value="female">여성 (여성특화 포함)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flabel" style="margin-top:3px"><span>지원 분야</span></div>
+      <div class="chips" id="cats"></div>
+
+      <button class="searchbtn" id="go">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+        정책자금 찾기
+      </button>
+    </div>
+  </section>
+
+  <div class="bar">
+    <div class="n">검색결과 <b id="resN">0</b>건</div>
+    <div class="sort" id="sort">
+      <button data-s="recent" class="on">최신순</button>
+      <button data-s="impact">중요순</button>
+      <button data-s="fit">맞춤순</button>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+  <div class="pager" id="pager"></div>
+
+  <p class="foot-note">전국 정책자금 통합검색 · 공공데이터 실시간 연동<br><b>© 2026 Jeongyeon Entertainment Co., Ltd.</b></p>
+  </div><!-- /policyView -->
+
+  <!-- 상세 모달 -->
+<div class="modal" id="modal">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<!-- 온보딩(회원가입) -->
+<div class="onb" id="onb">
+  <div class="ob-mk">多</div>
+  <h1>다자금 시작하기</h1>
+  <p class="lead">딱 몇 가지만 알려주시면,<br><b style="color:#fff">내 조건에 맞는 정책자금만</b> 모아서 보여드려요.</p>
+  <div class="priv">🔒 입력하신 정보는 <b>회원님 휴대폰 안에만</b> 저장돼요. 다자금 서버로는 <b>절대 전송되지 않습니다.</b></div>
+
+  <div class="ob-sec">
+    <label>사업자 유형</label>
+    <div class="ob-chips" id="obStage">
+      <button class="ob-chip" data-v="pre">예비창업자</button>
+      <button class="ob-chip" data-v="indiv">개인사업자</button>
+      <button class="ob-chip" data-v="corp">법인사업자</button>
+    </div>
+  </div>
+
+  <div class="ob-sec">
+    <label>나이 <span class="hint">(청년·연령 조건 매칭용)</span></label>
+    <input class="ob-ctrl" id="obAge" type="number" inputmode="numeric" placeholder="만 나이 입력" min="15" max="99">
+  </div>
+
+  <div class="ob-sec">
+    <label>성별 <span class="hint">(선택 · 여성특화 매칭용)</span></label>
+    <div class="ob-chips" id="obGender">
+      <button class="ob-chip" data-v="none">선택 안 함</button>
+      <button class="ob-chip" data-v="male">남성</button>
+      <button class="ob-chip" data-v="female">여성</button>
+    </div>
+  </div>
+
+  <div class="ob-sec">
+    <label>업력 <span class="hint">(선택)</span></label>
+    <div class="ob-chips" id="obYears">
+      <button class="ob-chip" data-v="pre">창업 전</button>
+      <button class="ob-chip" data-v="3">3년 이내</button>
+      <button class="ob-chip" data-v="7">3~7년</button>
+      <button class="ob-chip" data-v="over">7년 이상</button>
+    </div>
+  </div>
+
+  <div class="ob-sec">
+    <label>활동 지역</label>
+    <select class="ob-ctrl" id="obRegion">
+      <option value="">지역 선택</option>
+      <option value="전국">전국(어디든)</option>
+      <option>서울</option><option>인천</option><option>경기</option><option>부산</option><option>대구</option>
+      <option>광주</option><option>대전</option><option>울산</option><option>강원</option><option>충북</option>
+      <option>충남</option><option>전북</option><option>전남</option><option>경북</option><option>경남</option><option>제주</option>
+    </select>
+  </div>
+
+  <div class="ob-sec">
+    <label>사업 업종</label>
+    <div class="ob-chips" id="obBiz">
+      <button class="ob-chip" data-v="제조">제조</button>
+      <button class="ob-chip" data-v="IT·SW">IT·소프트웨어</button>
+      <button class="ob-chip" data-v="콘텐츠·예술">콘텐츠·예술</button>
+      <button class="ob-chip" data-v="음식·외식">음식·외식</button>
+      <button class="ob-chip" data-v="유통·도소매">유통·도소매</button>
+      <button class="ob-chip" data-v="서비스">서비스</button>
+      <button class="ob-chip" data-v="바이오·헬스">바이오·헬스</button>
+      <button class="ob-chip" data-v="기타">기타</button>
+    </div>
+  </div>
+
+  <div class="ob-sec">
+    <label>아이디 · 암호 만들기 <span class="hint">(앱 잠금용)</span></label>
+    <input class="ob-ctrl" id="obId" type="text" autocomplete="off" placeholder="아이디" style="margin-bottom:9px">
+    <input class="ob-ctrl" id="obPw" type="password" autocomplete="new-password" placeholder="암호 (4자 이상)">
+    <div class="priv" style="margin:10px 0 0">🔒 이 아이디·암호는 <b>회원님 휴대폰 안에만</b> 저장되어 <b>앱 잠금</b>에만 쓰입니다. 우리 회사는 <b>절대 따로 저장하지 않습니다.</b> (분실 시 복구가 아닌 재설정만 가능)</div>
+  </div>
+
+  <div class="ob-alert">
+    <div class="t"><b>🔔 새 공고 알림 받기</b><span>내 조건에 맞는 공고가 올라오면 알려드려요</span></div>
+    <div class="sw on" id="obAlert"></div>
+  </div>
+
+  <button class="ob-start" id="obStart">내게 맞는 정책자금 찾기 →</button>
+  <button class="ob-skip" id="obSkip">나중에 하기 (전체 둘러보기)</button>
+</div>
+
+<script>
+const TODAY = new Date('2026-11-30');
+const CATS = [
+  {k:'all',   label:'전체',        bg:'#eef3ff', fg:'#2f6bff'},
+  {k:'pre',   label:'예비창업패키지', bg:'#eafaf1', fg:'#0f9d58'},
+  {k:'early', label:'초기창업패키지', bg:'#e8f6ff', fg:'#0a84c1'},
+  {k:'leap',  label:'창업도약',      bg:'#eef7ea', fg:'#5a9216'},
+  {k:'rnd',   label:'R&D',          bg:'#f0edff', fg:'#6a4cff'},
+  {k:'angel', label:'엔젤·TIPS',     bg:'#fff0f6', fg:'#d6336c'},
+  {k:'small', label:'소상공인',      bg:'#fff4e6', fg:'#e8870b'},
+  {k:'women', label:'여성',         bg:'#fdeef6', fg:'#c2258f'},
+  {k:'youth', label:'청년',         bg:'#e7f7f3', fg:'#108a73'},
+  {k:'artist',label:'예술인',       bg:'#f3eefc', fg:'#8a3ffc'},
+  {k:'loan',  label:'융자·보증',     bg:'#eef1f7', fg:'#54607a'}
+];
+const CATMAP = Object.fromEntries(CATS.map(c=>[c.k,c]));
+
+// ===== 샘플 데이터 (API 연결 전 시연용) =====
+const RAW = [
+ ['예비창업패키지(일반) 창업자 모집','창업진흥원','pre','전국',null,null,'all','예비창업자(사업자 미등록)','최대 1억원','2026-11-27','2026-12-18',5,'2026-11-27'],
+ ['초기창업패키지 창업기업 모집','창업진흥원','early','전국',null,null,'all','창업 3년 이내 기업','최대 1억원','2026-11-25','2026-12-12',5,'2026-11-25'],
+ ['창업도약패키지 도약기 기업','창업진흥원','leap','전국',null,null,'all','창업 3~7년 기업','최대 3억원','2026-11-20','2026-12-05',4,'2026-11-20'],
+ ['청년창업사관학교 입교생 모집','중소벤처기업진흥공단','youth','전국',null,39,'all','만 39세 이하 예비·초기창업자','최대 1억원 + 보육','2026-11-28','2026-12-20',5,'2026-11-28'],
+ ['TIPS(민간투자주도형) 창업팀','한국엔젤투자협회','angel','전국',null,null,'all','유망 기술창업팀','R&D 최대 5억 + 투자','2026-11-24','2026-12-15',5,'2026-11-24'],
+ ['엔젤투자매칭펀드 신청기업','한국벤처투자','angel','전국',null,null,'all','엔젤투자 유치 기업','투자액의 최대 1~2배','2026-11-18','2026-12-10',4,'2026-11-18'],
+ ['여성기업 창업보육 지원','여성기업종합지원센터','women','전국',null,null,'female','여성 예비·초기 창업자','최대 5천만원','2026-11-26','2026-12-16',4,'2026-11-26'],
+ ['여성과학기술인 R&D 복귀 지원','한국여성과학기술인육성재단','women','전국',null,null,'female','경력단절 여성 연구인력','연 3천만원','2026-11-15','2026-12-08',3,'2026-11-15'],
+ ['소상공인 정책자금(일반경영안정)','소상공인시장진흥공단','loan','전국',null,null,'all','소상공인','최대 7천만원 융자','2026-11-01','2026-12-31',4,'2026-11-22'],
+ ['소상공인 성장기반자금(혁신성장)','소상공인시장진흥공단','small','전국',null,null,'all','성장 소상공인','최대 2억원 융자','2026-11-10','2026-12-28',3,'2026-11-21'],
+ ['중소기업 기술혁신개발사업 R&D','중소벤처기업부','rnd','전국',null,null,'all','중소기업','최대 6억원(2년)','2026-11-19','2026-12-10',5,'2026-11-19'],
+ ['창업성장기술개발 디딤돌 R&D','중소벤처기업부','rnd','전국',null,null,'all','창업 7년 이내 기업','최대 1.2억원(1년)','2026-11-23','2026-12-14',4,'2026-11-23'],
+ ['예술인 창작준비금 지원(창작디딤돌)','한국예술인복지재단','artist','전국',null,null,'all','등록 예술활동증명 예술인','300만원','2026-11-21','2026-12-19',4,'2026-11-21'],
+ ['예술인 파견지원 — 예술로','한국예술인복지재단','artist','전국',null,null,'all','예술활동증명 완료 예술인','월 활동비 지원','2026-11-12','2026-12-05',3,'2026-11-16'],
+ ['콘텐츠 분야 창업 R&D 지원','한국콘텐츠진흥원','rnd','전국',null,null,'all','콘텐츠 창업·중소기업','최대 2억원','2026-11-17','2026-12-09',4,'2026-11-17'],
+ ['인천 청년창업 특화자금','인천광역시','youth','인천',null,39,'all','인천 거주 만 39세 이하','최대 5천만원 융자','2026-11-24','2026-12-18',4,'2026-11-24'],
+ ['인천 소상공인 경영개선자금','인천신용보증재단','loan','인천',null,null,'all','인천 소재 소상공인','최대 1억원 융자','2026-11-13','2026-12-27',3,'2026-11-20'],
+ ['인천 여성특화 창업지원사업','인천광역시','women','인천',null,null,'female','인천 거주 여성 창업자','최대 3천만원','2026-11-22','2026-12-12',3,'2026-11-22'],
+ ['서울 청년창업센터 입주기업','서울특별시','youth','서울',null,39,'all','서울 소재 청년창업기업','공간 + 최대 5천만원','2026-11-26','2026-12-20',4,'2026-11-26'],
+ ['서울형 R&D 상용화 지원','서울산업진흥원','rnd','서울',null,null,'all','서울 소재 중소기업','최대 3억원','2026-11-14','2026-12-07',3,'2026-11-14'],
+ ['경기 스타트업 성장지원금','경기도경제과학진흥원','early','경기',null,null,'all','경기 소재 초기창업기업','최대 7천만원','2026-11-25','2026-12-16',4,'2026-11-25'],
+ ['경기 콘텐츠·예술 창작지원','경기콘텐츠진흥원','artist','경기',null,null,'all','경기 거주 예술·콘텐츠 창작자','최대 2천만원','2026-11-18','2026-12-11',3,'2026-11-18'],
+ ['부산 창업기업 투자연계 지원','부산테크노파크','angel','부산',null,null,'all','부산 소재 유망 창업기업','투자 + 최대 1억','2026-11-11','2026-12-04',3,'2026-11-15'],
+ ['대전 바이오 R&D 실증지원','대전테크노파크','rnd','대전',null,null,'all','대전 소재 바이오 기업','최대 2.5억원','2026-11-20','2026-12-13',3,'2026-11-20'],
+ ['중장년 기술창업센터 입교','창업진흥원','pre','전국',40,null,'all','만 40세 이상 예비창업자','최대 1억원 + 보육','2026-11-23','2026-12-15',4,'2026-11-23'],
+ ['재도전 성공패키지(재창업)','창업진흥원','pre','전국',null,null,'all','폐업 후 재창업자','최대 6천만원','2026-11-16','2026-12-09',3,'2026-11-16'],
+ ['글로벌 진출 R&D 바우처','KOTRA','rnd','전국',null,null,'all','수출 희망 중소기업','최대 1억원 바우처','2026-11-19','2026-12-12',3,'2026-11-19'],
+ ['기술보증기금 보증연계 창업자금','기술보증기금','loan','전국',null,null,'all','기술창업 기업','최대 10억 보증','2026-11-05','2026-12-30',4,'2026-11-21'],
+ ['신용보증기금 스타트업 보증','신용보증기금','loan','전국',null,null,'all','초기 스타트업','최대 3억 보증','2026-11-08','2026-12-29',3,'2026-11-20'],
+ ['여성벤처 창업 활성화 지원','한국여성벤처협회','women','전국',null,null,'female','여성 벤처·창업기업','최대 5천만원','2026-11-17','2026-12-10',3,'2026-11-17'],
+ ['청년 예술인 첫 작품 제작지원','한국문화예술위원회','artist','전국',null,34,'all','만 34세 이하 신진 예술인','최대 1천만원','2026-11-24','2026-12-17',4,'2026-11-24'],
+ ['지역 예술인 창작공간 지원','지역문화진흥원','artist','전국',null,null,'all','지역 활동 예술인','공간 + 창작비','2026-11-13','2026-12-06',2,'2026-11-13'],
+ ['제조 중소기업 스마트공장 R&D','중소벤처기업부','rnd','전국',null,null,'all','제조 중소기업','최대 4억원','2026-11-26','2026-12-18',4,'2026-11-26'],
+ ['초기창업 투자유치 IR 지원','창업진흥원','early','전국',null,null,'all','투자유치 희망 창업기업','IR + 투자연계','2026-11-10','2026-12-03',2,'2026-11-14'],
+ ['강원 관광·로컬 창업지원','강원테크노파크','early','강원',null,null,'all','강원 소재 로컬 창업자','최대 5천만원','2026-11-21','2026-12-14',3,'2026-11-21'],
+ ['광주 AI 창업기업 R&D','광주테크노파크','rnd','광주',null,null,'all','광주 소재 AI 기업','최대 2억원','2026-11-18','2026-12-10',3,'2026-11-18'],
+ ['제주 청년 로컬크리에이터','제주창조경제혁신센터','youth','제주',null,39,'all','제주 만 39세 이하','최대 4천만원','2026-11-15','2026-12-09',3,'2026-11-15'],
+ ['소상공인 디지털 전환 지원','소상공인시장진흥공단','small','전국',null,null,'all','소상공인','최대 2천만원 바우처','2026-11-22','2026-12-20',3,'2026-11-22'],
+ ['1인 창조기업 마케팅 지원','창업진흥원','early','전국',null,null,'all','1인 창조기업','최대 2천만원','2026-11-12','2026-12-02',2,'2026-11-13'],
+ ['여성농업인 창업 특화자금','농림축산식품부','women','전국',null,null,'female','여성 농업 창업자','최대 3억 융자','2026-11-09','2026-12-26',2,'2026-11-19'],
+ ['대구 섬유·패션 R&D 지원','대구테크노파크','rnd','대구',null,null,'all','대구 소재 섬유·패션기업','최대 1.5억원','2026-11-20','2026-12-13',2,'2026-11-20'],
+ ['창업기업 판로개척 수출바우처','중소벤처기업진흥공단','early','전국',null,null,'all','창업 7년 이내 기업','최대 1억 바우처','2026-11-25','2026-12-19',3,'2026-11-25'],
+ ['예술인 고용보험 가입 지원','한국예술인복지재단','artist','전국',null,null,'all','프리랜서 예술인','보험료 지원','2026-11-01','2026-12-31',2,'2026-11-10'],
+ ['딥테크 팁스(TIPS) 스케일업','한국엔젤투자협회','angel','전국',null,null,'all','딥테크 스케일업 기업','R&D 최대 15억','2026-11-19','2026-12-12',5,'2026-11-19']
+];
+let DATA = RAW.map((r,i)=>({
+  id:i+1, title:r[0], org:r[1], cat:r[2], region:r[3],
+  ageMin:r[4], ageMax:r[5], gender:r[6], target:r[7], amount:r[8],
+  start:r[9], end:r[10], impact:r[11], posted:r[12]
+}));
+
+// ===== 상태 =====
+let state = { cats:new Set(['all']), sort:'recent', page:1, results:DATA.slice() };
+const PER = 10;
+const saved = new Set(JSON.parse(localStorage.getItem('dj_saved')||'[]'));
+
+// ===== 유틸 =====
+function dday(end){ if(!end) return null; const t=new Date(end); if(isNaN(t)) return null; return Math.round((t-TODAY)/864e5); }
+function fmtDate(s){ const [y,m,d]=s.split('-'); return `${m}.${d}`; }
+function isNew(p){ return Math.round((TODAY-new Date(p))/864e5) <= 3; }
+
+// ===== 카테고리 칩 =====
+const catsEl = document.getElementById('cats');
+CATS.forEach(c=>{
+  const b=document.createElement('button');
+  b.className='chip'+(c.k==='all'?' all on':'');
+  b.textContent=c.label; b.dataset.k=c.k;
+  b.onclick=()=>{
+    if(c.k==='all'){ state.cats=new Set(['all']); }
+    else{
+      state.cats.delete('all');
+      state.cats.has(c.k)?state.cats.delete(c.k):state.cats.add(c.k);
+      if(state.cats.size===0) state.cats.add('all');
+    }
+    [...catsEl.children].forEach(ch=>ch.classList.toggle('on',state.cats.has(ch.dataset.k)));
+    run();
+  };
+  catsEl.appendChild(b);
+});
+
+// 무시 토글 → 입력 비활성화
+function bindIgnore(ig,ctrl){
+  const el=document.getElementById(ig), c=document.getElementById(ctrl);
+  const upd=()=>c.classList.toggle('off',el.checked);
+  el.addEventListener('change',()=>{upd();run();}); upd();
+}
+bindIgnore('igAge','age'); bindIgnore('igGender','gender');
+document.getElementById('igRegion').addEventListener('change',run);
+['region','gender','age'].forEach(id=>document.getElementById(id).addEventListener('change',run));
+document.getElementById('kw').addEventListener('input',()=>{state.page=1;run();});
+document.getElementById('go').onclick=()=>{state.page=1;run();window.scrollTo({top:document.querySelector('.bar').offsetTop-70,behavior:'smooth'});};
+document.getElementById('sort').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  state.sort=b.dataset.s;[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));run();};
+
+// ===== 필터 + 정렬 =====
+function filterSort(){
+  const kw=document.getElementById('kw').value.trim();
+  const igR=document.getElementById('igRegion').checked, region=document.getElementById('region').value;
+  const igA=document.getElementById('igAge').checked, age=parseInt(document.getElementById('age').value);
+  const igG=document.getElementById('igGender').checked, gender=document.getElementById('gender').value;
+  const cats=state.cats;
+
+  let out=DATA.filter(p=>{
+    if(!cats.has('all') && !cats.has(p.cat)) return false;
+    if(!igR && region!=='전국' && p.region!=='전국' && p.region!==region) return false;
+    if(!igA && !isNaN(age)){ if(p.ageMin && age<p.ageMin) return false; if(p.ageMax && age>p.ageMax) return false; }
+    if(!igG && gender!=='all'){ if(p.gender==='female' && gender!=='female') return false; }
+    if(kw){ const t=(p.title+p.org+p.target).toLowerCase(); if(!t.includes(kw.toLowerCase())) return false; }
+    { const _d=dday(p.end); if(_d!=null && _d<0) return false; } // 마감 지난 것만 제외(상시 유지)
+    return true;
+  });
+
+  // 맞춤 점수
+  function fit(p){ let s=0;
+    if(!igR && (p.region===region)) s+=3; if(p.region==='전국') s+=1;
+    if(!igA && !isNaN(age)){ if(p.ageMax && p.ageMax<=45) s+=2; }
+    if(!igG && gender==='female' && p.gender==='female') s+=3;
+    if(!cats.has('all')&&cats.has(p.cat)) s+=2;
+    return s + p.impact;
+  }
+  if(state.sort==='recent') out.sort((a,b)=> new Date(b.posted)-new Date(a.posted) || b.impact-a.impact);
+  else if(state.sort==='impact') out.sort((a,b)=> b.impact-a.impact || new Date(b.posted)-new Date(a.posted));
+  else out.sort((a,b)=> fit(b)-fit(a) || new Date(b.posted)-new Date(a.posted));
+  return out;
+}
+
+// ===== 렌더 =====
+function run(){
+  state.results=filterSort();
+  const total=state.results.length, pages=Math.max(1,Math.ceil(total/PER));
+  if(state.page>pages) state.page=1;
+  document.getElementById('resN').textContent=total;
+  const slice=state.results.slice((state.page-1)*PER, state.page*PER);
+  const list=document.getElementById('list');
+
+  if(total===0){ list.innerHTML=`<div class="empty"><div class="e">🔍</div><p>조건에 맞는 정책자금이 없어요.<br>필터를 '무시'로 풀거나 분야를 넓혀보세요.</p></div>`;
+    document.getElementById('pager').innerHTML=''; return; }
+
+  list.innerHTML=slice.map(p=>{
+    const c=CATMAP[p.cat], d=dday(p.end);
+    const ddcls=d==null?'':(d<=7?'soon':(d<=14?'mid':'')), ddtxt=d==null?'상시':(d===0?'오늘마감':`D-${d}`);
+    return `<div class="item" onclick="openD(${p.id})">
+      <div class="top">
+        <span class="cat" style="background:${c.bg};color:${c.fg}">${c.label}</span>
+        ${isNew(p.posted)?'<span class="badge-new">NEW</span>':''}
+        <span class="dday ${ddcls}">${ddtxt}</span>
+      </div>
+      <h3>${p.title}</h3>
+      <div class="rows">
+        <div class="r"><span class="k">신청기간</span><span class="v">${p.end?(fmtDate(p.start)+' ~ '+fmtDate(p.end)):(p.start?fmtDate(p.start)+' ~ 상시':'상시 접수')}</span></div>
+        <div class="r"><span class="k">신청대상</span><span class="v">${p.target}</span></div>
+        <div class="r"><span class="k">지원규모</span><span class="v amt">${p.amount}</span></div>
+      </div>
+      <div class="foot">
+        <span class="tag">📍 ${p.region}</span>
+        <span class="tag">${p.gender==='female'?'♀ 여성특화':(p.ageMax?`~만 ${p.ageMax}세`:'연령무관')}</span>
+        <span class="org">🏛 ${p.org}</span>
+      </div>
+    </div>`;
+  }).join('');
+  renderPager(pages);
+}
+
+// ===== 페이지네이션 (1 2 3 … 10) =====
+function renderPager(pages){
+  const cur=state.page, el=document.getElementById('pager');
+  if(pages<=1){ el.innerHTML=''; return; }
+  let nums=[];
+  const add=n=>nums.push(n);
+  add(1);
+  let s=Math.max(2,cur-1), e=Math.min(pages-1,cur+1);
+  if(s>2) nums.push('…');
+  for(let i=s;i<=e;i++) add(i);
+  if(e<pages-1) nums.push('…');
+  if(pages>1) add(pages);
+  let html=`<button ${cur===1?'disabled':''} onclick="goPage(${cur-1})">‹</button>`;
+  html+=nums.map(n=> n==='…'?`<span class="dots">…</span>`:`<button class="${n===cur?'on':''}" onclick="goPage(${n})">${n}</button>`).join('');
+  html+=`<button ${cur===pages?'disabled':''} onclick="goPage(${cur+1})">›</button>`;
+  el.innerHTML=html;
+}
+function goPage(n){ state.page=n; run(); window.scrollTo({top:document.querySelector('.bar').offsetTop-70,behavior:'smooth'}); }
+
+// ===== 상세 모달 =====
+function openD(id){ try{tossMaybeInterstitial();}catch(e){}
+  const p=DATA.find(x=>x.id===id), c=CATMAP[p.cat], d=dday(p.end);
+  const ddcls=d==null?'':(d<=7?'soon':(d<=14?'mid':'')), ddtxt=d==null?'상시':(d===0?'오늘마감':`D-${d}`);
+  const sv=saved.has(id);
+  document.getElementById('sheet').innerHTML=`
+    <div class="grab"></div>
+    <div class="sh-top">
+      <span class="cat" style="background:${c.bg};color:${c.fg}">${c.label}</span>
+      ${isNew(p.posted)?'<span class="badge-new">NEW</span>':''}
+      <span class="dday ${ddcls}">${ddtxt}</span>
+    </div>
+    <h2>${p.title}</h2>
+    <div class="sh-grid">
+      <div class="g"><span class="gk">주관기관</span><span class="gv">${p.org}</span></div>
+      <div class="g"><span class="gk">신청기간</span><span class="gv">${p.end?(p.start+' ~ '+p.end):(p.start?p.start+' ~ 상시':'상시 접수')}</span></div>
+      <div class="g"><span class="gk">신청대상</span><span class="gv">${p.target}</span></div>
+      <div class="g"><span class="gk">지원규모</span><span class="gv amt">${p.amount}</span></div>
+      <div class="g"><span class="gk">지역</span><span class="gv">${p.region}</span></div>
+      <div class="g"><span class="gk">연령·성별</span><span class="gv">${p.ageMin?`만 ${p.ageMin}세 이상 `:''}${p.ageMax?`만 ${p.ageMax}세 이하`:(p.ageMin?'':'연령 무관')} · ${p.gender==='female'?'여성특화':'성별 무관'}</span></div>
+    </div>
+    <div class="sh-desc">${p.desc?('<b style="color:#1a2238">지원내용</b><br>'+p.desc.slice(0,400)+(p.desc.length>400?'…':'')+'<br><br>'):''}상세 자격요건·제출서류·평가방식은 주관기관 공고문에서 확인하세요. <b style="color:#5b647a">접수마감 ${ddtxt}</b></div>
+    <div class="sh-actions">
+      <button class="save ${sv?'on':''}" id="svBtn" onclick="toggleSave(${id})">${sv?'♥':'♡'}</button>
+      <button class="go" onclick="window.open('${(p.url||'https://www.bizinfo.go.kr').replace(/'/g,'')}','_blank')">공고 보러가기 →</button>
+    </div>
+    <p class="sh-note">실제 신청 자격·서류·마감은 주관기관 공고 원문을 반드시 확인하세요</p>`;
+  document.getElementById('modal').classList.add('open');
+}
+function toggleSave(id){ saved.has(id)?saved.delete(id):saved.add(id);
+  localStorage.setItem('dj_saved',JSON.stringify([...saved]));
+  const b=document.getElementById('svBtn'); const on=saved.has(id);
+  b.classList.toggle('on',on); b.textContent=on?'♥':'♡'; }
+document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal') e.currentTarget.classList.remove('open'); });
+
+// ===== 탭 전환 =====
+document.querySelector('.tabbar')?.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  [...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));
+  const t=b.dataset.tab;
+  document.getElementById('policyView').style.display = t==='policy'?'':'none';
+  document.getElementById('bankView').style.display = t==='bank'?'':'none';
+  if(t==='bank') renderBank();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+// ===== 은행 사업자 대출 (정보 제공용 샘플) =====
+const BANKS=[
+ ['KB국민','#f8c200','개인사업자 성공대출','연 4.8~7.2%','최대 1억원','개인사업자','간편 비대면 신청'],
+ ['신한','#1f4ba8','SOHO 사업자 대출','연 4.9~7.5%','최대 1.5억원','개인·법인','매출연동 한도'],
+ ['우리','#0067ac','비즈니스 성장론','연 5.0~7.8%','최대 2억원','법인·개인사업자','시설·운전자금'],
+ ['하나','#008275','사장님 우대대출','연 4.7~7.1%','최대 1억원','개인사업자','우량고객 금리우대'],
+ ['IBK기업','#0b4da2','i-ONE 소상공인','연 4.3~6.9%','최대 2억원','소상공인·중소기업','정책연계 저금리'],
+ ['NH농협','#0a8a3f','비즈 사업자대출','연 4.9~7.6%','최대 1.2억원','개인사업자','농식품 분야 우대'],
+ ['카카오뱅크','#ffde34','개인사업자 대출','연 4.5~7.0%','최대 1억원','개인사업자','100% 비대면·당일'],
+ ['토스뱅크','#0064ff','사장님 대출','연 4.6~7.3%','최대 1억원','개인사업자','매출 기반 한도산정']
+];
+const BANK_URL='https://raw.githubusercontent.com/yoonilsehitman-max/dajageum-data/main/banks.json';
+let bankRendered=false;
+function drawBanks(list, note){
+  const dsc=document.querySelector('#bankView .disc p');
+  if(dsc&&note) dsc.innerHTML=note;
+  document.getElementById('bankList').innerHTML=list.map(b=>{
+    const light=/#ffde34|#f8c200/.test(b.color);
+    return `<div class="bank" onclick="alert('${(b.product||'').replace(/'/g,'')} · ${(b.bank||'').replace(/'/g,'')}\\n\\n정보 제공 목적입니다. 자세한 금리·한도·자격은 취급 금융기관에서 확인하세요.')">
+      <div class="bt">
+        <div class="bi" style="background:${b.color||'#2f6bff'};${light?'color:#333':''}">${(b.bank||'은')[0]}</div>
+        <div><div class="bn">${b.bank||'금융기관'}</div><div class="bname">${b.product||''}</div></div>
+        <div class="rate"><div class="rl">금리</div><div class="rv" style="${/문의/.test(b.rate)?'font-size:13px;color:#8a93a6':''}">${b.rate||'문의'}</div></div>
+      </div>
+      <div class="brow">
+        <div class="bc"><div class="k">한도</div><div class="v">${b.limit||'문의'}</div></div>
+        <div class="bc"><div class="k">대상</div><div class="v">${b.target||'소상공인·개인사업자'}</div></div>
+        <div class="bc"><div class="k">특징</div><div class="v">${b.feature||'정책서민금융'}</div></div>
+      </div>
+    </div>`;}).join('');
+}
+async function renderBank(){
+  if(bankRendered) return; bankRendered=true;
+  // 샘플 먼저 그려두고, 실데이터 받아오면 교체
+  drawBanks(BANKS.map(b=>({bank:b[0]+'은행',color:b[1],product:b[2],rate:b[3],limit:b[4],target:b[5],feature:b[6]})));
+  try{
+    const r=await fetch(BANK_URL,{cache:'no-store'});
+    if(r.ok){ const j=await r.json();
+      if(j&&Array.isArray(j.items)&&j.items.length){
+        drawBanks(j.items, '<b>정보 제공 목적의 비교 화면입니다.</b> 다자금은 특정 상품을 권유·중개하지 않습니다. 금리·한도·자격은 각 금융기관에서 확인·결정됩니다. (출처: '+(j.source||'공공데이터')+' · 실시간)');
+      }
+    }
+  }catch(e){ console.log('bank load fail',e); }
+}
+
+// ===== 온보딩(회원가입) =====
+function singleChip(groupId){
+  const g=document.getElementById(groupId);
+  g.addEventListener('click',e=>{const b=e.target.closest('.ob-chip');if(!b)return;
+    [...g.children].forEach(x=>x.classList.toggle('on',x===b));});
+  return ()=>{const on=g.querySelector('.ob-chip.on');return on?on.dataset.v:null;};
+}
+const getStage=singleChip('obStage'), getGender=singleChip('obGender'),
+      getYears=singleChip('obYears'), getBiz=singleChip('obBiz');
+document.getElementById('obAlert').addEventListener('click',function(){this.classList.toggle('on');});
+
+function hashPw(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h.toString(36);}
+
+const STAGE_LABEL={pre:'예비창업자',indiv:'개인사업자',corp:'법인사업자'};
+let profile=JSON.parse(localStorage.getItem('dj_profile')||'null');
+
+function openOnb(pf){
+  const o=document.getElementById('onb');
+  if(pf){
+    [['obStage',pf.stage],['obGender',pf.gender],['obYears',pf.years],['obBiz',pf.biz]].forEach(([g,v])=>{
+      document.querySelectorAll('#'+g+' .ob-chip').forEach(c=>c.classList.toggle('on',c.dataset.v===v));});
+    document.getElementById('obAge').value=pf.age||'';
+    document.getElementById('obRegion').value=pf.region||'';
+    document.getElementById('obId').value=pf.id||'';
+    document.getElementById('obAlert').classList.toggle('on',pf.alert!==false);
+  }
+  o.classList.add('open');
+}
+document.getElementById('obSkip').onclick=()=>{document.getElementById('onb').classList.remove('open');localStorage.setItem('dj_skip','1');};
+document.getElementById('obStart').onclick=()=>{
+  const stage=getStage();
+  if(!stage){ alert('사업자 유형을 선택해 주세요 (예비/개인/법인)'); return; }
+  const id=document.getElementById('obId').value.trim(), pw=document.getElementById('obPw').value;
+  if(!id){ alert('아이디를 입력해 주세요'); return; }
+  if(pw.length<4){ alert('암호는 4자 이상 입력해 주세요'); return; }
+  profile={ stage, age:parseInt(document.getElementById('obAge').value)||null,
+    gender:getGender()||'none', years:getYears()||null, region:document.getElementById('obRegion').value||'전국',
+    biz:getBiz()||null, alert:document.getElementById('obAlert').classList.contains('on'),
+    id, pw:hashPw(pw) };
+  localStorage.setItem('dj_profile',JSON.stringify(profile));
+  document.getElementById('onb').classList.remove('open');
+  applyProfile();
+  if(profile.alert) setupAlerts();
+};
+
+function applyProfile(){
+  if(!profile) return;
+  // 필터 반영
+  if(profile.region){ document.getElementById('region').value=profile.region; document.getElementById('igRegion').checked=(profile.region==='전국'); }
+  if(profile.age){ document.getElementById('age').value=profile.age; document.getElementById('igAge').checked=false; document.getElementById('age').classList.remove('off'); }
+  if(profile.gender&&profile.gender!=='none'){ document.getElementById('gender').value=profile.gender; document.getElementById('igGender').checked=false; document.getElementById('gender').classList.remove('off'); }
+  // 맞춤순 기본
+  state.sort='fit';
+  document.querySelectorAll('#sort button').forEach(x=>x.classList.toggle('on',x.dataset.s==='fit'));
+  renderMyBar();
+  run();
+}
+
+function renderMyBar(){
+  let bar=document.getElementById('mybar');
+  if(!bar){ bar=document.createElement('div'); bar.id='mybar'; bar.className='mybar';
+    document.getElementById('policyView').insertBefore(bar, document.querySelector('.search')); }
+  const g=profile.gender==='female'?' · 여성':(profile.gender==='male'?' · 남성':'');
+  bar.innerHTML=`<span class="mi">🎯</span><span class="mt">내 조건 · <b>${STAGE_LABEL[profile.stage]}</b> · ${profile.region} · ${profile.age?('만 '+profile.age+'세'):'나이무관'}${profile.biz?(' · '+profile.biz):''}${g}</span><button class="edit" onclick="openOnb(profile)">수정</button>`;
+}
+
+// ===== 알림 (내 조건 맞춤 · 전부 기기 내 처리) =====
+function matchCount(){
+  if(!profile) return [];
+  return DATA.filter(p=>{
+    { const _d=dday(p.end); if(_d!=null && _d<0) return false; }
+    if(profile.region && profile.region!=='전국' && p.region!=='전국' && p.region!==profile.region) return false;
+    if(profile.age){ if(p.ageMin&&profile.age<p.ageMin)return false; if(p.ageMax&&profile.age>p.ageMax)return false; }
+    if(profile.gender==='male' && p.gender==='female') return false;
+    return true;
+  });
+}
+function setupAlerts(){
+  if(!('Notification'in window)) return;
+  if(Notification.permission==='default') Notification.requestPermission().then(checkNew);
+  else if(Notification.permission==='granted') checkNew();
+}
+function checkNew(){
+  if(Notification.permission!=='granted'||!profile) return;
+  const cur=matchCount().map(p=>p.id);
+  const seen=new Set(JSON.parse(localStorage.getItem('dj_seen')||'[]'));
+  const fresh=cur.filter(id=>!seen.has(id));
+  localStorage.setItem('dj_seen',JSON.stringify(cur));
+  if(seen.size>0 && fresh.length>0){
+    try{ new Notification('다자금 🔔 새 정책자금', {body:`내 조건에 맞는 새 공고 ${fresh.length}건이 올라왔어요`}); }catch(e){}
+  }
+}
+
+// ===== 실데이터 연결 =====
+// ▼ 자동갱신 서버의 JSON 주소 (GitHub Actions가 하루 4번 갱신)
+const DATA_URL = 'https://raw.githubusercontent.com/yoonilsehitman-max/dajageum-data/main/dajageum.json';
+// HTML 태그·공백 정리
+function clean(s){ return (s||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&lt;|&gt;|&amp;|&#\d+;/g,' ').replace(/\s+/g,' ').trim(); }
+// 지원내용에서 '금액'만 뽑기 (없으면 공고문 참조)
+function pickAmount(s){
+  s=clean(s); if(!s) return '공고문 참조';
+  const re=/(?:최대|총)?\s*[\d][\d,]*\s*(?:억\s*원|억|천만\s*원|백만\s*원|만\s*원|천\s*원)/g;
+  let best=null, m;
+  while((m=re.exec(s))){ const v=m[0].trim(); if(!best||/최대|총/.test(v)||v.length>best.length) best=v; }
+  if(best) return best.replace(/\s+/g,' ').slice(0,24);
+  const pct=s.match(/[\d]+\s*%[^가-힣]{0,6}(?:이내|지원|한도)?/); if(pct) return pct[0].trim().slice(0,20);
+  if(/바우처/.test(s)) return '바우처 지원';
+  return '공고문 참조';
+}
+async function loadRemote(){
+  if(!DATA_URL) return false;
+  try{
+    const r=await fetch(DATA_URL,{cache:'no-store'});
+    if(!r.ok) return false;
+    const j=await r.json();
+    if(j && Array.isArray(j.items) && j.items.length){
+      DATA = j.items.map((p,i)=>({
+        id:i+1, title:clean(p.title), org:clean(p.org)||'정부·공공기관', cat:p.cat||'early', region:p.region||'전국',
+        ageMin:p.ageMin??null, ageMax:p.ageMax??null, gender:p.gender||'all',
+        target:clean(p.target)||'제한 없음', amount:pickAmount(p.amount),
+        start:p.start||p.posted, end:p.end||p.start||p.posted, impact:p.impact||3,
+        posted:p.posted, url:p.url||'https://www.bizinfo.go.kr', desc:clean(p.amount)
+      }));
+      const fn=document.querySelector('.foot-note'); if(fn) fn.innerHTML='실시간 공고 '+DATA.length+'건 · 자동 갱신: '+(j.updated||'').replace('T',' ').slice(0,16)+'<br><b>© 2026 Jeongyeon Entertainment Co., Ltd.</b>';
+      return true;
+    }
+  }catch(e){ console.log('remote load fail',e); }
+  return false;
+}
+
+
+// ===== 토스 앱인토스 광고 연동 =====
+const TOSS_ADS = {
+  appName: 'dajageum',
+  banner: 'ait.v2.live.07a27776dfd74719',        // 배너 광고 그룹 ID
+  interstitial: 'ait.v2.live.3b9f212afa4d4cfd'   // 전면형 광고 그룹 ID
+};
+// 실제 광고 호출은 src/toss-ads.ts (@apps-in-toss/web-framework 3.x)가 담당하고,
+// 여기서는 노출 시점(횟수·간격)만 결정한다.
+let _tossDetailCount = 0, _tossLastAd = 0;
+function tossShowBanner(){
+  try{ if(window.DJAds && window.DJAds.initBanner) window.DJAds.initBanner(); }
+  catch(e){ console.log('toss banner',e); }
+}
+function tossMaybeInterstitial(){
+  _tossDetailCount++;
+  const now = Date.now();
+  if(_tossDetailCount % 3 === 0 && now - _tossLastAd > 90000){
+    _tossLastAd = now;
+    try{ if(window.DJAds && window.DJAds.showInterstitial) window.DJAds.showInterstitial(); }
+    catch(e){ console.log('toss interstitial',e); }
+  }
+}
+
+// ===== init =====
+(async function(){
+  await loadRemote();   // 실패하면 내장 샘플 사용
+  document.getElementById('totN').textContent=DATA.length.toLocaleString();
+  state.results=DATA.slice();
+  run();
+  if(profile){ applyProfile(); if(profile.alert) setupAlerts(); }
+  else if(!localStorage.getItem('dj_skip')){ openOnb(null); }
+  tossShowBanner();
+})();
+</script>
+<div id="toss-banner-slot" class="toss-banner-slot"></div>
+<script type="module" src="/src/toss-ads.ts"></script>
+</body>
+</html>

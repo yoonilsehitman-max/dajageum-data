@@ -1,0 +1,17 @@
+{
+  "name": "dajageum-ait",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "다자금 — 앱인토스(토스 미니앱) .ait 빌드",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && ait build"
+  },
+  "dependencies": {
+    "@apps-in-toss/web-framework": "^3.11.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.10"
+  }
+}

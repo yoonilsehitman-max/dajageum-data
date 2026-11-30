@@ -21,7 +21,9 @@ import urllib.request
 
 API_KEY = os.environ.get("DJ_API_KEY", "").strip()
 # 중소벤처기업부_중소기업 지원사업 공고 조회 서비스 (공공데이터포털 1421000) — 대표님 발급 엔드포인트
-API_URL = os.environ.get("DJ_API_URL", "https://apis.data.go.kr/1421000/bizinfo/pblancBsnsService").strip()
+# (GitHub Actions에서 DJ_API_URL 시크릿이 비어 있으면 빈 문자열이 들어오므로 기본값으로 되돌린다)
+DEFAULT_API_URL = "https://apis.data.go.kr/1421000/bizinfo/pblancBsnsService"
+API_URL = (os.environ.get("DJ_API_URL") or DEFAULT_API_URL).strip() or DEFAULT_API_URL
 # 서비스 기본주소에 붙는 오퍼레이션 후보 (앞에서부터 시도해 공고가 나오는 것을 사용)
 OP_CANDIDATES = ["", "/getBizinfoList", "/getPblancBsnsList", "/getList", "/getpblancList"]
 OUT = os.environ.get("DJ_OUT", "dajageum.json")

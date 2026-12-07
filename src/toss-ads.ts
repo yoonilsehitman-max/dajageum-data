@@ -15,7 +15,7 @@ import {
 } from '@apps-in-toss/web-framework';
 
 const BANNER_AD_GROUP_ID = 'ait.v2.live.07a27776dfd74719';
-const INTERSTITIAL_AD_GROUP_ID = 'ait.v2.live.3b9f212afa4d4cfd';
+const INTERSTITIAL_AD_GROUP_ID = 'ait.v2.live.747df2c94bb4432c';
 const BANNER_SLOT_ID = 'toss-banner-slot';
 
 let bannerInitStarted = false;

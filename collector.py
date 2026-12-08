@@ -9,14 +9,23 @@
   DJ_API_KEY   : 공공데이터포털에서 발급받은 인증키(필수)
   DJ_API_URL   : 지원사업 목록 API 엔드포인트(활용신청 페이지의 '요청주소')
                  미지정 시 기업마당 공식 오픈API를 사용한다.
+
+안전장치(2026-12-08 추가):
+  - 페이지 요청이 일시적 SSL/네트워크 오류로 실패하면 backoff 재시도(기본 3회).
+  - 어느 한 페이지라도 최종 실패하면 '불완전 수집'으로 보고 기존 파일을 덮어쓰지 않고 exit 1.
+  - 정규화 결과가 직전 파일 건수의 70%(DJ_MIN_KEEP_RATIO) 미만으로 급감하면 덮어쓰지 않고 exit 1.
+  - 파일은 임시 파일에 쓴 뒤 교체(os.replace)해서 중간에 죽어도 원본이 깨지지 않는다.
 """
 
 import os
 import re
 import json
 import time
+import socket
+import ssl
 import datetime
 import urllib.parse
+import urllib.error
 import urllib.request
 
 API_KEY = os.environ.get("DJ_API_KEY", "").strip()
@@ -28,6 +37,42 @@ API_URL = (os.environ.get("DJ_API_URL") or DEFAULT_API_URL).strip() or DEFAULT_A
 OP_CANDIDATES = ["", "/getBizinfoList", "/getPblancBsnsList", "/getList", "/getpblancList"]
 OUT = os.environ.get("DJ_OUT", "dajageum.json")
 TODAY = datetime.date.today()
+
+# ---- 수집 안전장치 설정 ----
+PAGE_RETRIES = int(os.environ.get("DJ_PAGE_RETRIES", "3"))          # 페이지별 최대 시도 횟수
+RETRY_BACKOFF = (3, 10, 25)                                          # 재시도 사이 대기(초)
+REQ_TIMEOUT = int(os.environ.get("DJ_REQ_TIMEOUT", "45"))            # 요청 타임아웃(초)
+RETRY_HTTP = (408, 425, 429, 500, 502, 503, 504)                     # 재시도할 HTTP 상태
+MIN_KEEP_RATIO = float(os.environ.get("DJ_MIN_KEEP_RATIO", "0.7"))   # 직전 대비 최소 유지 비율
+# 재시도할 만한 일시적 오류 유형 (SSL handshake timeout, read timeout 등은 URLError/timeout으로 온다)
+RETRYABLE = (urllib.error.URLError, socket.timeout, ssl.SSLError, TimeoutError, ConnectionError,
+             json.JSONDecodeError)
+
+
+class CollectError(Exception):
+    """불완전 수집 — 기존 파일을 건드리면 안 되는 상태."""
+
+
+def _retryable(e):
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code in RETRY_HTTP
+    return isinstance(e, RETRYABLE)
+
+
+def _with_retry(fn, desc, tries):
+    """일시적 오류면 backoff 후 재시도하고, 끝까지 실패하면 마지막 예외를 올린다."""
+    last = None
+    for attempt in range(1, tries + 1):
+        try:
+            return fn()
+        except Exception as e:  # noqa: BLE001 - 유형별로 재시도 여부를 판단한다
+            last = e
+            if attempt >= tries or not _retryable(e):
+                raise
+            wait = RETRY_BACKOFF[min(attempt - 1, len(RETRY_BACKOFF) - 1)]
+            print(f"[warn] {desc} 실패 {attempt}/{tries} ({type(e).__name__}: {e}) — {wait}초 후 재시도")
+            time.sleep(wait)
+    raise last
 
 # ---- 카테고리 추론 (제목/분야 키워드 → 앱 카테고리 키) ----
 CAT_RULES = [
@@ -48,7 +93,7 @@ REGIONS = ["서울", "인천", "경기", "부산", "대구", "광주", "대전",
 
 def _req(url):
     r = urllib.request.Request(url, headers={"User-Agent": "dajageum/1.0"})
-    with urllib.request.urlopen(r, timeout=30) as resp:
+    with urllib.request.urlopen(r, timeout=REQ_TIMEOUT) as resp:
         return resp.read().decode("utf-8", "replace")
 
 
@@ -77,7 +122,7 @@ def _find_working_base():
     for op in OP_CANDIDATES:
         base = API_URL.rstrip("/") + op
         try:
-            data = _call(base, 1, 10)
+            data = _with_retry(lambda b=base: _call(b, 1, 10), f"후보 확인 {base}", 2)
             if _extract_items(data):
                 print(f"[info] 사용 엔드포인트: {base}")
                 return base
@@ -87,18 +132,22 @@ def _find_working_base():
 
 
 def fetch_all():
-    """API를 페이지 단위로 끝까지 가져온다."""
+    """API를 페이지 단위로 끝까지 가져온다.
+
+    어느 한 페이지라도 재시도 끝에 실패하면 CollectError를 올린다.
+    (조용히 앞 페이지만 저장해 기존 데이터를 지우는 사고를 막는다)
+    """
     base = _find_working_base()
     if not base:
-        print("[error] 공고를 반환하는 엔드포인트를 찾지 못했습니다. 인증키/주소를 확인하세요.")
-        return []
+        raise CollectError("공고를 반환하는 엔드포인트를 찾지 못했습니다. 인증키/주소를 확인하세요.")
     items, page, per = [], 1, 100
     while page <= 60:  # 안전 상한 (최대 6000건)
         try:
-            data = _call(base, page, per)
+            data = _with_retry(lambda p=page: _call(base, p, per), f"page {page} 요청", PAGE_RETRIES)
         except Exception as e:
-            print(f"[warn] page {page} 요청 실패: {e}")
-            break
+            raise CollectError(
+                f"page {page} 수집 실패({type(e).__name__}: {e}) — 불완전 수집이므로 중단하고 "
+                f"기존 {OUT}을(를) 유지합니다.") from e
         batch = _extract_items(data)
         if not batch:
             break
@@ -244,13 +293,20 @@ def main():
         raise SystemExit(1)
 
     prev = load_prev()
-    raw = fetch_all()
+    prev_count = len(prev)
+
+    try:
+        raw = fetch_all()
+    except CollectError as e:
+        print(f"[error] {e}")
+        raise SystemExit(1)
+
     items = normalize(raw)
-    print(f"[info] 수집 {len(raw)}건 → 정규화 {len(items)}건")
+    print(f"[info] 수집 {len(raw)}건 → 정규화 {len(items)}건 (직전 파일 {prev_count}건)")
 
     if not items:
-        print("[warn] 수집 결과 0건 — 기존 데이터를 유지하고 종료합니다.")
-        return
+        print(f"[error] 수집 결과 0건 — 기존 {OUT}을(를) 유지하고 실패로 종료합니다.")
+        raise SystemExit(1)
 
     fresh = kept = closed = 0
     out_items = []
@@ -275,13 +331,23 @@ def main():
     # 최신순 정렬
     out_items.sort(key=lambda x: x.get("posted", ""), reverse=True)
 
+    # 급감 방어: 직전 파일보다 크게 줄면 수집이 망가진 것으로 보고 덮어쓰지 않는다
+    if prev_count > 0 and len(out_items) < prev_count * MIN_KEEP_RATIO:
+        print(f"[error] 정규화 결과 급감: {len(out_items)}건 < 직전 {prev_count}건의 "
+              f"{MIN_KEEP_RATIO:.0%}({int(prev_count * MIN_KEEP_RATIO)}건) — "
+              f"기존 {OUT}을(를) 덮어쓰지 않고 실패로 종료합니다.")
+        raise SystemExit(1)
+
     payload = {
         "updated": datetime.datetime.now().isoformat(timespec="seconds"),
         "count": len(out_items),
         "items": out_items,
     }
-    with open(OUT, "w", encoding="utf-8") as f:
+    # 임시 파일에 쓰고 교체 — 쓰는 도중 죽어도 원본이 깨지지 않는다
+    tmp = OUT + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, OUT)
 
     print(f"[done] 저장 {len(out_items)}건 (신규 {fresh} · 유지 {kept} · 마감제외 {closed}) → {OUT}")
 

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16T23:44:25",
+ "updated": "2026-12-17T04:21:10",
  "count": 1067,
  "items": [
   {
@@ -129,9 +129,9 @@
    "isNew": false
   },
   {
-   "id": "2027년일본도쿄K-F&B판로정착및수출확대수출컨소시엄참여기업모집수정공고(_2026-12-15",
-   "title": "2027년 일본 도쿄 K-F&B 판로 정착 및 수출 확대 수출컨소시엄 참여기업 모집 수정 공고(FOODEX JAPAN 2027 & 팝업스토어)",
-   "org": "경상남도",
+   "id": "2027년일본도쿄K-F&B판로정착및수출확대수출컨소시엄참여기업모집변경공고(_2026-12-15",
+   "title": "2027년 일본 도쿄 K-F&B 판로 정착 및 수출 확대 수출컨소시엄 참여기업 모집 변경 공고(FOODEX JAPAN 2027 & 팝업스토어)",
+   "org": "중소벤처기업부",
    "cat": "early",
    "region": "전국",
    "ageMin": null,
@@ -144,7 +144,7 @@
    "impact": 3,
    "posted": "2026-12-16",
    "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128424",
-   "isNew": false
+   "isNew": true
   },
   {
    "id": "2027년기업훈련탄력운영제참여기업모집공고_",

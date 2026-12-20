@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-20T11:30:43",
- "count": 1040,
+ "updated": "2026-12-20T16:42:10",
+ "count": 1038,
  "items": [
   {
    "id": "2027년벤처나라제품지정신청공고_",
@@ -1800,24 +1800,6 @@
    "impact": 3,
    "posted": "2026-12-11",
    "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128353",
-   "isNew": false
-  },
-  {
-   "id": "2027년해외공동물류센터사업공고_2026-12-08",
-   "title": "2027년 해외공동물류센터 사업 공고",
-   "org": "산업통상부",
-   "cat": "early",
-   "region": "전국",
-   "ageMin": null,
-   "ageMax": null,
-   "gender": "all",
-   "target": "중소기업",
-   "amount": "해외 현지에 독자적으로 물류센터를 구축하기 어려운 중소ㆍ중견기업이 현지 KOTRA 협력물류회사의 창고를 공동으로 이용하는 사업입니다. ☞&nbsp;신청 지역에 물류센터가 필요한, 국내에서 수출 중(예정 포함)인 국내 중소ㆍ중견기업 - 전세계 해외공동물류센터 보유 무역관 소재지역(최대 3개 신청 가능) ※ 1개사당 연간 KOTRA 해외공동물류센터 국고지원 사업 최대 3개 무역관까지 이용 가능 ☞&nbsp;&nbsp;KOTRA 무역관 해외공동물류센터를 활용한 풀필먼트 + 수출마케팅 서비스 지원(무역관별 최대 1,300만원)",
-   "start": "2026-12-08",
-   "end": "2026-12-20",
-   "impact": 3,
-   "posted": "2026-12-11",
-   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128352",
    "isNew": false
   },
   {
@@ -6120,24 +6102,6 @@
    "impact": 3,
    "posted": "2026-09-09",
    "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000126339",
-   "isNew": false
-  },
-  {
-   "id": "[제주]서귀포시2026년소상공인출산급여지원사업공고_2026-01-01",
-   "title": "[제주] 서귀포시 2026년 소상공인 출산급여 지원사업 공고",
-   "org": "제주특별자치도",
-   "cat": "women",
-   "region": "제주",
-   "ageMin": null,
-   "ageMax": null,
-   "gender": "female",
-   "target": "여성기업",
-   "amount": "서귀포시에서는 출산으로 인한 1인 여성 소상공인의 경제적 부담을 완화하고 안정적인 사업 환경을 조성하고자「2026년 소상공인 출산급여 지원사업」을 추진하고 있습니다. 대상자 분들의 많은 신청바랍니다. ☞&nbsp; 당해 연도 출산하고, 아래 조건을 충족한 1인 여성 소상공인 ①「고용보험법」상 출산 관련 고용보험을 적용받지 않는 소상공인 ② 제주에 사업장을 두고, 출산일 기준 6개월 이상 사업을 운영한 소상공인 ③ 출생 자녀를 제주에 출생 등록한 소상공인 ④ 전년도 매출액 연 1,200만원 이상 또는 최근 3개월 매출 발생 소상공인 ☞&nbsp;월 30만원 3개월간 지급(총 90만원 한도)",
-   "start": "2026-01-01",
-   "end": "2026-12-20",
-   "impact": 3,
-   "posted": "2026-09-09",
-   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000126296",
    "isNew": false
   },
   {

@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-31T23:04:21",
- "count": 990,
+ "updated": "2027-01-01T05:00:41",
+ "count": 989,
  "items": [
   {
    "id": "2027년1월인도ㆍ동남아해상운송지원사업공고_2026-12-30",
@@ -17802,24 +17802,6 @@
    "impact": 3,
    "posted": "2025-05-12",
    "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000109049",
-   "isNew": false
-  },
-  {
-   "id": "영세개인사업자의체납액징수특례제도안내_2020-01-01",
-   "title": "영세개인사업자의 체납액 징수특례 제도 안내",
-   "org": "국세청",
-   "cat": "small",
-   "region": "전국",
-   "ageMin": null,
-   "ageMax": null,
-   "gender": "all",
-   "target": "소상공인",
-   "amount": "영세 개인사업자가 폐업 후 다시 사업을 시작하거나 취업한 경우 무재산 등 사유로 징수가 곤란한 체납액에 대하여 가산금ㆍ납부지연가산세 면제 및 최대 5년까지 분납을 허용하는 제도입니다. ☞ 22.12.31. 까지 모든 개인사업 폐업 및 사업재기 및 취업 후 3개월 이상 근무중인 영세 개인사업자 ☞ 징수가 곤란한 체납액에 대하여 가산금ㆍ납부지연가산세 면제 및 5년까지 분납 허용",
-   "start": "2020-01-01",
-   "end": "2026-12-31",
-   "impact": 3,
-   "posted": "2023-11-03",
-   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000092578",
    "isNew": false
   }
  ]
